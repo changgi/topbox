@@ -26,7 +26,7 @@
  "응답 표를 그대로 넣으면 문항마다": "Paste the response table and TopBox counts, question by question,",
  "(만족·매우 만족의 비율),": "(the share of satisfied and very satisfied),",
  "를 세고, 같은 값을 기계적으로 찍은 행과 지나치게 빨리 끝낸 행, 무응답이 몰린 문항을 행 번호와 함께 남깁니다. 점수보다 먼저, 다시 물어야 할 자리를 보여 줍니다.": "NSS and NPS, then leaves the rows that answered the same value mechanically, finished far too quickly, or left a question blank — with row numbers. Before any score, it shows where to ask again.",
- "응답 표를 그대로 넣으면 문항마다 <b>Top-2 Box</b>(만족·매우 만족의 비율), <b>NSS</b>, <b>NPS</b>를 세고, 같은 값을 기계적으로 찍은 행과 지나치게 빨리 끝낸 행, 무응답이 몰린 문항을 행 번호와 함께 남깁니다. 점수보다 먼저, 다시 물어야 할 자리를 보여 줍니다.": "Paste the response table and TopBox counts <b>Top-2 Box</b> (the share of satisfied and very satisfied), <b>NSS</b> and <b>NPS</b> per question, then leaves the rows that answered the same value mechanically, finished far too quickly, or left a question blank — with row numbers. Before any score, it shows where to ask again.",
+ "응답 표를 그대로 넣으면 문항마다 Top-2 Box(만족·매우 만족의 비율), NSS, NPS를 세고, 같은 값을 기계적으로 찍은 행과 지나치게 빨리 끝낸 행, 무응답이 몰린 문항을 행 번호와 함께 남깁니다. 점수보다 먼저, 다시 물어야 할 자리를 보여 줍니다.": "Paste the response table and TopBox counts <b>Top-2 Box</b> (the share of satisfied and very satisfied), <b>NSS</b> and <b>NPS</b> per question, then leaves the rows that answered the same value mechanically, finished far too quickly, or left a question blank — with row numbers. Before any score, it shows where to ask again.",
  "바로 판정하기": "Judge the sample",
  "내 응답 넣기": "Use my responses",
  "판정 규칙": "Rules",

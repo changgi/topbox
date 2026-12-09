@@ -109,7 +109,7 @@
 "응답 표": "Response table",
 "응답 표는 브라우저 안에서만 읽고, 판정이 끝나면 아무것도 저장하지 않습니다. 내려받는 보고서·CSV는 사용자가 직접 저장할 때만 만들어집니다. 표본은 모두 가상 인물·가상 과정입니다.": "The response table is read inside the browser and nothing is stored when the judgement ends. A report or CSV is created only when you choose to save it. All samples are fictional people and fictional courses.",
 "응답 표를 그대로 넣으면 문항마다": "Paste the response table and TopBox counts, question by question,",
-"응답 표를 그대로 넣으면 문항마다 <b>Top-2 Box</b>(만족·매우 만족의 비율), <b>NSS</b>, <b>NPS</b>를 세고, 같은 값을 기계적으로 찍은 행과 지나치게 빨리 끝낸 행, 무응답이 몰린 문항을 행 번호와 함께 남깁니다. 점수보다 먼저, 다시 물어야 할 자리를 보여 줍니다.": "Paste the response table and TopBox counts <b>Top-2 Box</b> (the share of satisfied and very satisfied), <b>NSS</b> and <b>NPS</b> per question, then leaves the rows that answered the same value mechanically, finished far too quickly, or left a question blank — with row numbers. Before any score, it shows where to ask again.",
+"응답 표를 그대로 넣으면 문항마다 Top-2 Box(만족·매우 만족의 비율), NSS, NPS를 세고, 같은 값을 기계적으로 찍은 행과 지나치게 빨리 끝낸 행, 무응답이 몰린 문항을 행 번호와 함께 남깁니다. 점수보다 먼저, 다시 물어야 할 자리를 보여 줍니다.": "Paste the response table and TopBox counts <b>Top-2 Box</b> (the share of satisfied and very satisfied), <b>NSS</b> and <b>NPS</b> per question, then leaves the rows that answered the same value mechanically, finished far too quickly, or left a question blank — with row numbers. Before any score, it shows where to ask again.",
 "응답 표를 그대로 넣으세요": "Paste the response table as it is",
 "응답 품질": "Response care",
 "응답ID, 문항1, 문항2, …, 추천 의향, 소요시간": "ID, Q1, Q2, …, recommendation, seconds",
