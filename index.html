@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TopBox — 설문 한 장에서 만족도 판정을 꺼낸다</title>
+<meta name="description" content="설문 응답 표를 붙여넣으면 문항별 Top-2 Box·NSS·NPS와 일렬 응답·무응답·빠른 응답을 세어 만족도 판정과 보고 문장을 만듭니다. 응답은 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/topbox/">
+<meta name="theme-color" content="#f5f2e9">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TopBox">
+<meta property="og:title" content="설문 한 장에서 만족도 판정을 꺼낸다">
+<meta property="og:description" content="Top-2 Box·NSS·NPS와 일렬 응답·무응답·빠른 응답을 세어 만족도 판정과 보고 문장을 만듭니다. 응답은 전송되지 않습니다.">
+<meta property="og:url" content="https://changgi.github.io/topbox/">
+<meta property="og:image" content="https://changgi.github.io/topbox/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TopBox 화면 — 문항별 Top-2 Box 막대와 목표선, 판정 점수">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TopBox — 설문 한 장에서 만족도 판정을 꺼낸다">
+<meta name="twitter:description" content="문항별 Top-2 Box와 응답 품질을 한 화면에서. 브라우저 안에서만.">
+<meta name="twitter:image" content="https://changgi.github.io/topbox/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<style>
+  :focus-visible { outline: 2px solid #a13f26; outline-offset: 2px; }
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+</style>
+<script id="lang-boot">
+/* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('lang');
+    var s = null;
+    try { s = localStorage.getItem('i18n-lang'); } catch (e) {}
+    var l = (p === 'en' || p === 'ko') ? p : (s === 'en' || s === 'ko') ? s :
+      ((Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul' ||
+        String(navigator.language || '').toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('data-i18n-source', (p === 'en' || p === 'ko') ? 'url' : (s ? 'stored' : 'auto'));
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#input">설문 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="TopBox 홈">
+      <span class="brand__mark" aria-hidden="true">TB</span>
+      <span class="brand__name"><b>TopBox</b><span>설문 만족도 판정</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#input">설문</a>
+      <a href="#scorecard">점수</a>
+      <a href="#items">문항</a>
+      <a href="#quality">응답</a>
+      <a href="#fixes">할 일</a>
+      <a href="#report">보고서</a>
+      <a href="#method">규칙</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">Survey, one table</p>
+      <h1 id="hero-title">설문 한 장에서<br>만족도 하나를 꺼낸다</h1>
+      <p class="lede">응답 표를 그대로 넣으면 문항마다 <b>Top-2 Box</b>(만족·매우 만족의 비율), <b>NSS</b>, <b>NPS</b>를 세고, 같은 값을 기계적으로 찍은 행과 지나치게 빨리 끝낸 행, 무응답이 몰린 문항을 행 번호와 함께 남깁니다. 점수보다 먼저, 다시 물어야 할 자리를 보여 줍니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-busy" type="button">바로 판정하기</button>
+        <a class="btn ghost" href="#input">내 응답 넣기</a>
+        <a class="btn ghost" href="#method">판정 규칙</a>
+      </div>
+      <ul class="proof">
+        <li><b>80%</b><span>기본 목표</span></li>
+        <li><b>100</b><span>점 만점</span></li>
+        <li><b>0</b><span>전송</span></li>
+        <li><b>0</b><span>설치</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 설문 판정 요약">
+      <div class="specimen__head">
+        <b>표본 · 한빛교육원 2026-2기</b>
+        <span>60행 · 문항 7</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade">D</span>
+          <span class="specimen__num">62.2</span>
+          <span class="specimen__unit">/ 100<br>목표 미달 7문항</span>
+        </div>
+        <ul class="axis-mini" aria-label="네 축">
+          <li data-on="0"><i></i>문항 충족</li>
+          <li data-on="1"><i></i>표본</li>
+          <li data-on="0"><i></i>응답 성실</li>
+          <li data-on="1"><i></i>완결</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>문항</th><th>Top-2</th></tr></thead>
+          <tbody>
+            <tr><td>시간 배분</td><td>33.9%</td></tr>
+            <tr><td>실습 환경</td><td>35.1%</td></tr>
+            <tr><td>안내·접수</td><td>70.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>일렬 <b>10행</b></span><span>빠른 응답 <b>6행</b></span><span>NPS <b>−6.7</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="input" class="sec" aria-labelledby="input-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 설문</p>
+      <h2 id="input-title">응답 표를 그대로 넣으세요</h2>
+      <p class="sec__lede">한 행이 한 사람입니다. 머리글에 문항 이름이 있으면 되고, 응답ID·소요시간·추천 의향 열은 알아서 구분합니다. 쉼표와 탭을 모두 받고, 엑셀에서 복사한 표를 붙여넣어도 됩니다. 응답은 저장되지도 전송되지도 않습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>응답 표</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>응답 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-busy-2" type="button">표본 — 다시 물어야 할 과정</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 잘 마련된 과정</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">판정하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">응답 표</label>
+      <textarea id="doc-text" cols="120" rows="12" spellcheck="false"></textarea>
+      <div class="toolbar toolbar--after">
+        <label class="field" for="goal-input"><span>목표 Top-2 Box(%)</span></label>
+        <input class="text-input narrow" id="goal-input" type="number" min="10" max="100" step="1" value="80" inputmode="numeric">
+        <label class="field" for="scale-select"><span>척도</span></label>
+        <select class="text-input narrow" id="scale-select">
+          <option value="0">자동</option>
+          <option value="5">5점</option>
+          <option value="7">7점</option>
+        </select>
+      </div>
+      <p class="hint" id="input-hint">머리글 <code>응답ID, 문항1, 문항2, …, 추천 의향, 소요시간</code> — 붙여넣은 응답은 보내지 않고 이 화면에서만 셉니다. 추천 의향은 0~10, 소요시간은 초 단위로 읽습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 점수</p>
+      <h2 id="score-title">무엇을 먼저 다시 물을까</h2>
+      <p class="sec__lede">점수는 네 축의 합입니다. 점수와 별도로, 이 도구가 판정하지 못한 것(응답자가 대표성 있는 표본인지, 만족이 실제 성과로 이어졌는지)을 항상 함께 적습니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>판정 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>네 축</h3><span class="panel__note" id="axes-note">—</span></div>
+        <div class="axes" id="axis-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="items" class="sec" aria-labelledby="items-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 문항</p>
+      <h2 id="items-title">문항마다 목표선까지 얼마나</h2>
+      <p class="sec__lede">막대는 문항의 Top-2 Box, 세로선은 목표입니다. 평균은 척도가 다른 문항을 나란히 볼 때만 참고하세요 — 판정은 Top-2 Box로 합니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>문항별 Top-2 Box</h3><span class="panel__note" id="chart-note">—</span></div>
+      <div class="vs-chart" id="chart-body" aria-live="polite"></div>
+      <ul class="vs-legend">
+        <li data-k="met"><i></i>목표 달성</li>
+        <li data-k="short"><i></i>목표 미달</li>
+        <li data-k="line"><i></i>목표선</li>
+      </ul>
+      <ul class="vc-kpis">
+        <li><b id="k-items">0</b><span>문항</span></li>
+        <li><b id="k-valid">0</b><span>유효 응답</span></li>
+        <li><b id="k-met">0</b><span>목표 달성 문항</span></li>
+        <li><b id="k-nps">—</b><span>NPS</span></li>
+      </ul>
+    </div>
+
+    <div class="table-scroll">
+      <table class="grid" id="item-table">
+        <thead><tr><th>문항</th><th>유효</th><th>무응답</th><th>Top-2 Box</th><th>Top Box</th><th>NSS</th><th>100점 환산</th><th>판정</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="quality" class="sec sec--alt" aria-labelledby="quality-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 응답</p>
+      <h2 id="quality-title">답한 사람이 답한 것인지</h2>
+      <p class="sec__lede">일렬 응답·중복·빠른 응답·무응답 과다는 만족도가 아니라 응답 절차의 문제입니다. 행 번호를 남겨 원자료에서 확인할 수 있게 합니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel">
+        <div class="panel__head"><h3>응답 품질</h3><span class="panel__note" id="quality-note">—</span></div>
+        <ul class="vc-kpis">
+          <li><b id="q-straight">0</b><span>일렬 응답</span></li>
+          <li><b id="q-dup">0</b><span>같은 응답</span></li>
+          <li><b id="q-speed">0</b><span>빠른 응답</span></li>
+          <li><b id="q-miss">0</b><span>무응답 과다</span></li>
+        </ul>
+        <ul class="report" id="quality-list"></ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>추천 의향(NPS)</h3><span class="panel__note" id="nps-note">—</span></div>
+        <div class="nps-box">
+          <span class="nps-num" id="nps-value">—</span>
+          <span class="nps-unit">추천자 − 비판자</span>
+        </div>
+        <div class="nps-bar" id="nps-bar" aria-hidden="true"></div>
+        <p class="hint" id="nps-detail">—</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fixes" class="sec" aria-labelledby="fixes-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 할 일</p>
+      <h2 id="fixes-title">다음 과정 전에 할 세 가지</h2>
+      <p class="sec__lede">점수를 가장 많이 잃은 축부터 정합니다. 확인이 끝나면 그 자리에 무엇을 적을지 함께 남깁니다.</p>
+    </div>
+    <div class="fixes" id="fix-cards"></div>
+    <div class="panel">
+      <div class="panel__head"><h3>남은 확인 목록</h3><span class="panel__note" id="fix-note">—</span></div>
+      <ol class="report" id="fix-list"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="report" class="sec sec--alt" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 보고서</p>
+      <h2 id="report-title">숫자에 조건을 붙여</h2>
+      <p class="sec__lede">문장마다 그 숫자가 나온 조건(행 수·문항 수·척도·판정 규칙)을 함께 적습니다. 이 보고서는 과정의 성과를 판정하지 않고, 확인할 자리와 근거만 남깁니다.</p>
+    </div>
+    <div class="panel">
+      <ol class="report" id="report-body"></ol>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-report" type="button">문장 복사</button>
+        <button class="btn small ghost" id="export-md" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="export-csv" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-report" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint" id="report-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">07 — 규칙</p>
+      <h2 id="method-title">무엇을 세고, 무엇은 세지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <span class="mnum">RULE 1</span>
+        <h3>표에 적힌 것만 셈</h3>
+        <p>문항마다 Top-2 Box(최상위 두 칸의 비율), Top Box, NSS(긍정−부정), 100점 환산(평균÷척도×100)을 셉니다. 추천 의향 열이 있으면 9~10점 추천자에서 0~6점 비판자를 뺀 NPS를 냅니다. 응답자가 왜 그렇게 답했는지는 판정하지 않습니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 2</span>
+        <h3>기준값은 이 도구의 것</h3>
+        <p>목표 80%·표본 만점 50명·일렬 판정 6문항·무응답 과다 30%·빠른 응답 중앙값의 30%는 법령이 아니라 이 도구가 정한 실무 기준입니다. 과정의 목표가 다르면 화면의 목표값을 바꿔 다시 판정하세요.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 3</span>
+        <h3>응답은 남지 않는다</h3>
+        <p>응답 표는 브라우저 안에서만 읽고, 판정이 끝나면 아무것도 저장하지 않습니다. 내려받는 보고서·CSV는 사용자가 직접 저장할 때만 만들어집니다. 표본은 모두 가상 인물·가상 과정입니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d3b34" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p>유효 응답이 10명보다 적은 문항은 점수에 넣되 목표 미달로 지적하지 않습니다(표본이 적으면 흔들리기 때문). 척도가 5점·7점과 다르면 낮은 심각도로 알립니다. 표본은 가상이며, 붙여넣은 응답은 전송되지 않습니다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>TopBox</strong>
+        <p>설문 응답 표에서 문항별 Top-2 Box·NSS·NPS와 응답 품질을 세어 만족도 판정과 보고 문장을 만드는 정적 페이지입니다. 응답을 고치거나 어디로 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/topbox">GitHub 저장소</a>
+        <a href="https://github.com/changgi/topbox/blob/main/README.md">사용 안내</a>
+        <a href="https://github.com/changgi/topbox/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="#method">판정 규칙</a>
+        <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음(no server)</span>
+      <span>버전 <code>v1.0.0</code> · 외부 CDN 0 · 정적 페이지</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding:16px;background:#f8e7dd;color:#6f2f10">이 도구는 브라우저에서 응답을 셉니다. JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="assets/app.js?v=20261209a"></script>
+</body>
+</html>
