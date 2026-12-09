@@ -829,3 +829,22 @@ select.text-input { width: 118px; }
   .tb-bar__name { grid-column: 1 / -1; font-size: 13.5px; }
   .text-input.narrow, select.text-input { width: 104px; }
 }
+
+/* 좁은 화면: 브랜드는 첫 줄, 내비는 둘째 줄에서 가로로 넘긴다(세 줄로 접히며 브랜드가 가운데로
+   밀리던 문제). 넘김은 내비 안에서만 일어나 문서 폭은 그대로다. */
+@media (max-width: 720px) {
+  .topbar__inner { flex-wrap: wrap; row-gap: 0; padding: 6px 0 4px; }
+  .brand { order: 1; }
+  .topnav {
+    order: 2;
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .topnav::-webkit-scrollbar { display: none; }
+  .topnav a { flex: 0 0 auto; }
+}
